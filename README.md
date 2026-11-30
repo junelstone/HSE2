@@ -10,7 +10,7 @@ API, ISO 45001 / 14001, OSHA PSM and IFC EHS references.
   completion and well intervention, production, processing and storage,
   transport and pipelines, maintenance and shutdowns, decommissioning.
 - **Common sections on every inspection**: general safety, fire, equipment,
-  environment, behaviour, training, the 9 IOGP Life-Saving Rules, and risk
+  environment, behaviour, training, the 9 Life-Saving Rules topics (based on IOGP, reworded as checks), and risk
   assessment / emergency / health.
 - Each item has an ID, a reference standard and a criticality (critical, major, minor).
 - Each item is marked **Conforme / Non conforme / N/A**. A non-conformity asks
@@ -29,6 +29,21 @@ API, ISO 45001 / 14001, OSHA PSM and IFC EHS references.
 - Sites and installations used before can be picked from a list.
 - Closing an action records who closed it, when, and a closing comment.
 - **Excel export** of inspections, every answer and the open actions.
+
+## Legal pages and data retention
+
+The app has a legal notice, a privacy policy and terms of use in French and English, linked at
+the bottom of every page (`?page=notice`, `?page=privacy`, `?page=terms`). The texts are in
+[`legal/`](legal/). **Fill in your details in [`legal/settings.yaml`](legal/settings.yaml)**
+(publisher, RCCM, address, contact email...). Any empty value shows as `[name]` in the app.
+
+The same file sets how long data is kept. Abandoned drafts are deleted after
+`draft_retention_days` (30) and inspections after `report_retention_years` (5). Every saved
+report and closed action is recorded in an activity log shown in the History tab.
+
+Templates to adapt with a lawyer: [data breach plan](docs/data-breach-plan.md) and a
+[data processing clause](docs/data-processing-agreement.md) for client contracts. These texts
+are general information, not legal advice.
 
 ## Run it
 
@@ -89,6 +104,9 @@ hse_app/pdf_report.py  PDF report
 hse_app/storage.py     SQLite history, corrective actions and drafts
 hse_app/actions.py     rules for corrective actions (required fields, default due dates)
 hse_app/export.py      Excel export
+hse_app/legal.py       legal pages and retention settings
+legal/                 legal texts (fr / en) and settings.yaml
+docs/                  breach plan and data processing clause templates
 hse_app/i18n.py        French / English interface text
 checklists/            checklist content, one file per stage
 tests/                 pytest suite

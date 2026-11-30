@@ -36,10 +36,11 @@ def clean(text) -> str:
 
 
 class HSEReportPDF(FPDF):
-    def __init__(self, title: str):
+    def __init__(self, title: str, footer_note: str = ""):
         super().__init__(orientation="P", unit="mm", format="A4")
         self.report_title = clean(title)
-        self.set_auto_page_break(auto=True, margin=15)
+        self.footer_note = clean(footer_note)
+        self.set_auto_page_break(auto=True, margin=20)
 
     def header(self):
         self.set_font("Helvetica", "B", 14)
@@ -47,9 +48,14 @@ class HSEReportPDF(FPDF):
         self.ln(2)
 
     def footer(self):
-        self.set_y(-12)
+        self.set_y(-17)
+        if self.footer_note:
+            self.set_font("Helvetica", "I", 6.5)
+            self.set_text_color(110, 110, 110)
+            self.multi_cell(0, 3, self.footer_note, align="C", new_x="LMARGIN", new_y="NEXT")
+            self.set_text_color(0, 0, 0)
         self.set_font("Helvetica", "I", 8)
-        self.cell(0, 8, f"Page {self.page_no()}/{{nb}}", align="C")
+        self.cell(0, 6, f"Page {self.page_no()}/{{nb}}", align="C")
 
 
 def _status_label(lang, status):
@@ -70,7 +76,7 @@ def _pct(score):
 def build_pdf(inspection: dict, sections: list, stage_label: str) -> bytes:
     lang = inspection.get("lang", "fr")
     results = inspection.get("results", {})
-    pdf = HSEReportPDF(t(lang, "app_title"))
+    pdf = HSEReportPDF(t(lang, "app_title"), t(lang, "pdf_disclaimer"))
     pdf.alias_nb_pages()
     pdf.add_page()
     heading = FontFace(emphasis="BOLD", fill_color=(200, 220, 255))

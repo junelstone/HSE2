@@ -80,6 +80,27 @@ STRINGS = {
         "col_closed_at": "Date de clôture",
         "yes": "Oui",
         "lang_label": "Langue",
+        "pdf_disclaimer": "Rapport généré avec un outil d'aide à l'inspection. Le score aide l'inspecteur "
+                          "mais ne remplace pas son jugement professionnel ; ce n'est ni une certification "
+                          "ni un audit réglementaire.",
+        "app_disclaimer": "Outil d'aide à l'inspection : les scores ne remplacent pas le jugement d'un "
+                          "inspecteur compétent et ne constituent pas une certification.",
+        "photo_hint": "Évitez de photographier des visages, sauf si c'est nécessaire.",
+        "obs_help": "N'inscrivez pas de données de santé ni d'informations personnelles inutiles.",
+        "page_notice": "Mentions légales",
+        "page_privacy": "Confidentialité",
+        "page_terms": "Conditions d'utilisation",
+        "back_to_app": "← Retour à l'application",
+        "free_hosting_note": "Hébergement gratuit : l'historique peut être perdu lors d'une maintenance. "
+                             "Téléchargez vos rapports PDF ou l'export Excel. Ne partagez pas le lien en "
+                             "dehors de votre équipe.",
+        "activity_log": "Journal d'activité",
+        "ev_inspection_saved": "Rapport enregistré",
+        "ev_action_closed": "Action clôturée",
+        "col_at": "Date et heure",
+        "col_event": "Événement",
+        "col_actor": "Par",
+        "col_details": "Détails",
     },
     "en": {
         "app_title": "HSE inspection checklist - Oil and gas",
@@ -159,6 +180,26 @@ STRINGS = {
         "col_closed_at": "Closed on",
         "yes": "Yes",
         "lang_label": "Language",
+        "pdf_disclaimer": "Report produced with an inspection support tool. The score helps the inspector "
+                          "but does not replace their professional judgement; it is not a certification "
+                          "or a regulatory audit.",
+        "app_disclaimer": "Inspection support tool: scores do not replace the judgement of a competent "
+                          "inspector and are not a certification.",
+        "photo_hint": "Avoid photographing faces unless needed.",
+        "obs_help": "Do not write health data or unnecessary personal details.",
+        "page_notice": "Legal notice",
+        "page_privacy": "Privacy",
+        "page_terms": "Terms of use",
+        "back_to_app": "← Back to the app",
+        "free_hosting_note": "Free hosting: history may be lost during maintenance. Download your PDF "
+                             "reports or the Excel export. Do not share the link outside your team.",
+        "activity_log": "Activity log",
+        "ev_inspection_saved": "Report saved",
+        "ev_action_closed": "Action closed",
+        "col_at": "Date and time",
+        "col_event": "Event",
+        "col_actor": "By",
+        "col_details": "Details",
     },
 }
 

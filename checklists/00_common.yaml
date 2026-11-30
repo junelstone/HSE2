@@ -165,8 +165,8 @@ sections:
 
   - id: life_saving_rules
     title:
-      fr: Règles d'or IOGP (Life-Saving Rules)
-      en: IOGP Life-Saving Rules
+      fr: Thèmes des Life-Saving Rules (d'après IOGP, formulation adaptée)
+      en: Life-Saving Rules topics (based on IOGP, reworded)
     items:
       - id: LSR-01
         fr: Aucun dispositif de sécurité contourné sans autorisation
