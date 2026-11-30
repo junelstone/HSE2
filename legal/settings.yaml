@@ -1,0 +1,23 @@
+# Details shown in the legal notice, privacy policy and terms of use.
+# Fill in every empty value (""), then redeploy. Empty values show as [brackets] in the app.
+publisher: ""          # company or person running the app, e.g. "HSE Services SARL"
+legal_form: ""         # e.g. "SARLU" or "Entreprise individuelle"
+rccm: ""               # trade register number (RCCM)
+niu: ""                # tax number (NIU)
+address: ""            # postal address
+city: "Brazzaville"
+country_fr: "République du Congo"
+country_en: "Republic of the Congo"
+email: ""              # contact for questions and data requests
+publication_director: ""  # person responsible for the content
+host: "Streamlit Community Cloud (Snowflake Inc.)"
+host_address: "Snowflake Inc. (https://www.snowflake.com)"
+host_country_fr: "États-Unis"
+host_country_en: "United States"
+court_city: "Brazzaville"
+updated: "2026-11-30"  # date of the last change to these texts (YYYY-MM-DD)
+
+# Retention. Abandoned drafts and old inspections are deleted automatically.
+draft_retention_days: 30
+report_retention_years: 5
+response_days: 30      # days to answer a data request

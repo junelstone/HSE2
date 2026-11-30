@@ -1,0 +1,16 @@
+HSE inspection app
+Copyright (c) [year] [publisher]
+
+This app uses the following open-source libraries, under their own licences:
+
+- Streamlit       Apache License 2.0      https://github.com/streamlit/streamlit
+- pandas          BSD 3-Clause License    https://github.com/pandas-dev/pandas
+- fpdf2           GNU LGPL 3.0            https://github.com/py-pdf/fpdf2
+                  (used unmodified, as a separate library)
+- PyYAML          MIT License             https://github.com/yaml/pyyaml
+- openpyxl        MIT License             https://foss.heptapod.net/openpyxl/openpyxl
+
+Standards cited in the checklists (API, ISO, OSHA, IOGP, NFPA, IFC, NACE, OCIMF and others)
+are referenced by number only. Their names are trademarks of their owners, who are not
+connected with this app. The "Life-Saving Rules topics" section is reworded from the IOGP
+Life-Saving Rules (IOGP Report 459) and is not IOGP's official wording.

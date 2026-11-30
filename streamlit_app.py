@@ -11,7 +11,7 @@ from datetime import date
 import pandas as pd
 import streamlit as st
 
-from hse_app import actions, scoring, storage
+from hse_app import actions, legal, scoring, storage
 from hse_app.checklists import load_library
 from hse_app.export import build_excel, column_names
 from hse_app.i18n import t
@@ -150,9 +150,10 @@ def render_item(item, lang: str) -> dict:
                          lambda s: t(lang, f"status_{s}"), horizontal=True, label_visibility="collapsed")
     result = {"status": status}
     c_obs, c_photo = st.columns([5, 1], vertical_alignment="bottom")
-    result["observation"] = c_obs.text_input(t(lang, "observation"), key=f"{key}_obs")
+    result["observation"] = c_obs.text_input(t(lang, "observation"), key=f"{key}_obs", help=t(lang, "obs_help"))
     has_photo = st.session_state.get(f"{key}_photo") is not None
     with c_photo.popover(("✅ " if has_photo else "📷 ") + t(lang, "photo_btn"), width="stretch"):
+        st.caption(t(lang, "photo_hint"))
         photo = st.file_uploader(t(lang, "photo"), type=["png", "jpg", "jpeg"], key=f"{key}_photo")
     result["photo"] = photo.getvalue() if photo else None
     if status == scoring.NON_CONFORM:
@@ -242,6 +243,7 @@ def new_inspection_tab(library, lang: str) -> None:
     m1.metric(t(lang, "score"), f"{RATING_BADGE[scoring.rating(total.percent, len(critical))]} {_pct(total)}")
     m2.metric(t(lang, "answered"), f"{n_items - total.unanswered}/{n_items}")
     m3.metric(t(lang, "critical_nc"), len(critical))
+    st.caption("ℹ️ " + t(lang, "app_disclaimer"))
     if critical:
         st.error("\n".join(f"- **{i.id}** {i.label(lang)}" for i in critical))
     if total.unanswered:
@@ -293,6 +295,7 @@ def history_tab(library, lang: str) -> None:
     stage_names = {s.id: s.label(lang) for s in library.stages}
     cols = column_names(lang)
     inspections = storage.list_inspections()
+    st.warning(t(lang, "free_hosting_note"), icon="💾")
     st.subheader(t(lang, "inspections"))
     if not inspections:
         st.info(t(lang, "no_history"))
@@ -350,6 +353,17 @@ def history_tab(library, lang: str) -> None:
         cdf["closed_at"] = pd.to_datetime(cdf["closed_at"]).dt.strftime("%d/%m/%Y %H:%M")
         st.dataframe(cdf.rename(columns=cols), hide_index=True, width="stretch")
 
+    log = storage.activity()
+    if log:
+        with st.expander(t(lang, "activity_log")):
+            ldf = pd.DataFrame(log)
+            ldf["at"] = pd.to_datetime(ldf["at"]).dt.strftime("%d/%m/%Y %H:%M")
+            ldf["event"] = ldf["event"].map(lambda e: t(lang, f"ev_{e}"))
+            ldf = ldf.rename(columns={"at": t(lang, "col_at"), "event": t(lang, "col_event"),
+                                      "inspection_id": cols["inspection_id"], "item_id": cols["item_id"],
+                                      "actor": t(lang, "col_actor"), "details": t(lang, "col_details")})
+            st.dataframe(ldf, hide_index=True, width="stretch")
+
 
 # ---------- page ----------
 
@@ -358,6 +372,26 @@ def language_switch() -> str:
         st.session_state["lang"] = st.query_params.get("lang", "fr") if st.query_params.get("lang") in ("fr", "en") \
             else "fr"
     return st.session_state["lang"]
+
+
+@st.cache_data(ttl=6 * 3600, show_spinner=False)
+def housekeeping() -> dict:
+    """Delete expired drafts and inspections, at most every 6 hours per server."""
+    draft_days, report_years = legal.retention()
+    return storage.purge_expired(draft_days, report_years)
+
+
+def legal_page(page: str, lang: str) -> None:
+    if st.button(t(lang, "back_to_app")):
+        del st.query_params["page"]
+        st.rerun()
+    st.markdown(legal.render(page, lang))
+
+
+def footer(lang: str) -> None:
+    st.divider()
+    links = " · ".join(f"[{t(lang, 'page_' + p)}](?page={p}&lang={lang})" for p in legal.PAGES)
+    st.caption(links)
 
 
 def main() -> None:
@@ -375,12 +409,20 @@ def main() -> None:
         st.query_params["lang"] = lang
     c_title.title(t(lang, "app_title"))
 
+    housekeeping()
+    page = st.query_params.get("page")
+    if page in legal.PAGES:
+        legal_page(page, lang)
+        footer(lang)
+        return
+
     library = get_library()
     tab_new, tab_history = st.tabs([t(lang, "tab_new"), t(lang, "tab_history")])
     with tab_new:
         new_inspection_tab(library, lang)
     with tab_history:
         history_tab(library, lang)
+    footer(lang)
 
 
 if __name__ == "__main__":

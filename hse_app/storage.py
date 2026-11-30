@@ -10,7 +10,7 @@ import json
 import os
 import sqlite3
 from contextlib import contextmanager
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from . import scoring
@@ -50,6 +50,15 @@ CREATE TABLE IF NOT EXISTS results (
     closed_at TEXT,
     closed_by TEXT,
     closing_note TEXT
+);
+CREATE TABLE IF NOT EXISTS activity_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    at TEXT NOT NULL,
+    event TEXT NOT NULL,
+    inspection_id INTEGER,
+    item_id TEXT,
+    actor TEXT,
+    details TEXT
 );
 CREATE TABLE IF NOT EXISTS drafts (
     id TEXT PRIMARY KEY,
@@ -117,6 +126,8 @@ def save_inspection(inspection: dict, sections: list, pdf: bytes, path=None) -> 
                      res.get("status"), res.get("observation"), res.get("action"), res.get("owner"),
                      res.get("due"), res.get("priority")),
                 )
+        _log(conn, "inspection_saved", inspection_id=inspection_id, actor=inspection.get("inspectors"),
+             details=inspection.get("site"))
     return inspection_id
 
 
@@ -155,6 +166,10 @@ def close_action(result_id: int, path=None, closed_by: str = "", note: str = "")
         conn.execute("UPDATE results SET action_closed = 1, closed_at = ?, closed_by = ?, closing_note = ?"
                      " WHERE id = ?",
                      (datetime.now().isoformat(timespec="seconds"), closed_by, note, result_id))
+        row = conn.execute("SELECT inspection_id, item_id FROM results WHERE id = ?", (result_id,)).fetchone()
+        if row:
+            _log(conn, "action_closed", inspection_id=row["inspection_id"], item_id=row["item_id"],
+                 actor=closed_by, details=note)
 
 
 def closed_actions(path=None, limit: int = 50) -> list:
@@ -209,3 +224,42 @@ def load_draft(draft_id: str, path=None) -> dict | None:
 def delete_draft(draft_id: str, path=None) -> None:
     with connect(path) as conn:
         conn.execute("DELETE FROM drafts WHERE id = ?", (draft_id,))
+
+
+# Activity log: who saved a report or closed an action, and when.
+
+def _log(conn, event: str, inspection_id=None, item_id=None, actor=None, details=None) -> None:
+    conn.execute("INSERT INTO activity_log (at, event, inspection_id, item_id, actor, details)"
+                 " VALUES (?,?,?,?,?,?)",
+                 (datetime.now().isoformat(timespec="seconds"), event, inspection_id, item_id, actor, details))
+
+
+def activity(path=None, limit: int = 100) -> list:
+    with connect(path) as conn:
+        rows = conn.execute("SELECT at, event, inspection_id, item_id, actor, details FROM activity_log"
+                            " ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
+    return [dict(r) for r in rows]
+
+
+# Retention: delete what the privacy policy says we no longer keep.
+
+def purge_expired(draft_days: int, report_years: int, path=None, now: datetime | None = None) -> dict:
+    """Delete drafts untouched for ``draft_days`` and inspections older than ``report_years``.
+
+    Results of a deleted inspection go with it. Returns the number of rows deleted per kind.
+    """
+    now = now or datetime.now()
+    draft_cutoff = (now - timedelta(days=draft_days)).isoformat(timespec="seconds")
+    try:
+        report_cutoff = now.replace(year=now.year - report_years)
+    except ValueError:  # 29 February
+        report_cutoff = now.replace(year=now.year - report_years, day=28)
+    report_cutoff = report_cutoff.isoformat(timespec="seconds")
+    with connect(path) as conn:
+        drafts = conn.execute("DELETE FROM drafts WHERE updated_at < ?", (draft_cutoff,)).rowcount
+        old = [r[0] for r in conn.execute("SELECT id FROM inspections WHERE created_at < ?", (report_cutoff,))]
+        for inspection_id in old:
+            conn.execute("DELETE FROM results WHERE inspection_id = ?", (inspection_id,))
+            conn.execute("DELETE FROM inspections WHERE id = ?", (inspection_id,))
+        logs = conn.execute("DELETE FROM activity_log WHERE at < ?", (report_cutoff,)).rowcount
+    return {"drafts": drafts, "inspections": len(old), "log": logs}
